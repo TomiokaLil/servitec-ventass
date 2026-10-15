@@ -1108,8 +1108,8 @@
         <style>
           @page { size: 58mm auto; margin: 0; }
           * { box-sizing: border-box; }
-          html, body { width: 58mm; max-width: 58mm; margin: 0; padding: 0; }
-          body { font-family: monospace, Arial, sans-serif; font-size: 10px; text-align: center; padding: 2mm 2mm 3mm; color: #000; }
+          html, body { width: 48mm; max-width: 48mm; margin: 0; padding: 0; }
+          body { font-family: monospace, Arial, sans-serif; font-size: 10px; text-align: center; padding: 1.5mm 1.5mm 3mm; color: #000; overflow-wrap: anywhere; }
           .linea { border-top: 1px solid #000; margin: 3px 0; width: 100%; }
           .titulo { font-weight: bold; font-size: 11px; margin: 3px 0; }
           .detalle { text-align: left; margin: 2px 0; font-size: 10px; width: 100%; }
@@ -1228,8 +1228,8 @@
             @page { size: 58mm auto; margin: 0; }
             * { box-sizing: border-box; }
             html, body {
-              width: 58mm;
-              max-width: 58mm;
+              width: 48mm;
+              max-width: 48mm;
               margin: 0;
               padding: 0;
               background: #fff;
@@ -1239,7 +1239,7 @@
               font-family: Arial, Helvetica, sans-serif;
               font-size: 9px;
               line-height: 1.25;
-              padding: 2mm 2mm 3mm;
+              padding: 1.5mm 1.5mm 3mm;
               text-align: left;
               overflow-wrap: anywhere;
             }
@@ -1284,24 +1284,37 @@
             .fila {
               display: flex;
               justify-content: space-between;
-              gap: 8px;
+              align-items: flex-start;
+              gap: 3px;
+              width: 100%;
+              min-width: 0;
             }
+            .fila span { min-width: 0; }
+            .fila span:first-child { flex: 1 1 auto; overflow-wrap: anywhere; }
             .fila span:last-child {
+              flex: 0 1 auto;
               text-align: right;
-              white-space: nowrap;
+              white-space: normal;
+              overflow-wrap: anywhere;
             }
             .totales {
               font-weight: 800;
-              font-size: 12px;
+              font-size: 10px;
+              line-height: 1.25;
               margin-top: 3px;
+              width: 100%;
+              overflow-wrap: anywhere;
             }
+            .totales .fila { display: block; margin: 3px 0; }
+            .totales .fila span { display: block; width: 100%; text-align: left; }
+            .totales .fila span:last-child { font-size: 12px; font-weight: 800; }
             .pie {
               text-align: center;
               font-size: 9px;
               margin-top: 6px;
             }
             @media print {
-              html, body { width: 58mm; max-width: 58mm; }
+              html, body { width: 48mm; max-width: 48mm; margin: 0; padding: 0; }
             }
           </style>
         </head>
@@ -1363,8 +1376,8 @@
         <style>
           @page { size: 58mm auto; margin: 0; }
           * { box-sizing: border-box; }
-          html, body { width: 58mm; max-width: 58mm; margin: 0; padding: 0; }
-          body { font-family: monospace, Arial, sans-serif; font-size: 10px; text-align: center; padding: 2mm 2mm 3mm; color: #000; }
+          html, body { width: 48mm; max-width: 48mm; margin: 0; padding: 0; }
+          body { font-family: monospace, Arial, sans-serif; font-size: 10px; text-align: center; padding: 1.5mm 1.5mm 3mm; color: #000; overflow-wrap: anywhere; }
           .linea { border-top: 1px dashed #000; margin: 4px 0; width: 100%; }
           .pago-detalle { text-align: left; margin: 2px 0; width: 100%; }
           .politicas { font-size: 8px; text-align: left; margin-top: 5px; overflow-wrap: anywhere; }
