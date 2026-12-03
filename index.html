@@ -1,0 +1,1388 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Archivo:ital,wght@0,400;0,600;0,700;0,800;1,800&display=swap" rel="stylesheet">
+  <title>Registro de Ventas - SERVITEC</title>
+  <style>
+:root{
+  color-scheme:dark;
+  --bg:#060A13; --panel:#0D1424; --panel-2:#141E36; --line:#223052; --field:#0A1020; --field-line:#2E3E69;
+  --text:#F2F5FA; --muted:#8E9BB5; --blue:#2563FF; --blue-dark:#1B49C9; --blue-hi:#4D8DFF;
+  --green:#1F8F4E; --danger:#FF7A7A; --primary:var(--blue);
+}
+*{margin:0;padding:0;box-sizing:border-box}
+body{font-family:'Archivo','Segoe UI',system-ui,sans-serif;background:var(--bg);color:var(--text);min-height:100vh;line-height:1.5;font-size:16px}
+.app{display:grid;grid-template-columns:260px minmax(0,1fr);min-height:100vh}
+
+/* Barra lateral: brilla en azul abajo, como el arte de la marca */
+.sidebar{background:radial-gradient(120% 55% at 0% 100%,rgba(37,99,255,.38),transparent 70%),#03060C;border-right:1px solid var(--line);padding:24px 18px;position:sticky;top:0;height:100vh;display:flex;flex-direction:column;gap:24px;overflow-y:auto}
+.logo img{max-width:150px;display:block}
+.tabs{display:flex;flex-direction:column;gap:4px}
+.tab{width:100%;text-align:left;justify-content:flex-start;background:transparent;color:#A9B6D0;border:0;border-radius:6px;padding:12px 14px;font:inherit;font-weight:600;cursor:pointer;position:relative;transition:background .15s,color .15s}
+.tab:hover{background:rgba(77,141,255,.12);color:#fff}
+.tab.active{background:rgba(37,99,255,.22);color:#fff}
+.tab.active::before{content:'';position:absolute;left:0;top:8px;bottom:8px;width:3px;border-radius:2px;background:var(--blue-hi);box-shadow:0 0 10px var(--blue-hi)}
+.dashboard{margin-top:auto;display:grid;gap:10px}
+.dash-head{display:flex;align-items:center;justify-content:space-between;color:#C7D2EA;font-weight:600}
+.btn-ojo{padding:6px 9px;border-color:rgba(77,141,255,.4)}
+.ojo-tachado{display:none}
+.ocultos .ojo-tachado{display:inline}
+.dashboard.ocultos .stat-card .stat-value{font-size:0;line-height:0}
+.dashboard.ocultos .stat-card .stat-value::after{content:"$ ••••••";font-size:1.9rem;line-height:1.15}
+.contador{display:inline-block;margin-left:8px;padding:2px 12px;border-radius:999px;background:rgba(37,99,255,.2);color:var(--blue-hi);font-size:.85rem;font-weight:700;vertical-align:middle}
+.stat-card{border-top:1px solid rgba(77,141,255,.3);padding-top:12px}
+.stat-card .stat-label{color:#9FB0D2;font-size:.85rem}
+.stat-card .stat-value{font-size:1.9rem;font-weight:800;line-height:1.15;font-variant-numeric:tabular-nums;color:#fff}
+.stat-card.primary-stat .stat-value{color:var(--blue-hi)}
+
+.main{padding:32px 36px 48px;max-width:1180px;width:100%}
+.header{margin-bottom:24px}
+.header h1{font-size:2.1rem;font-weight:800;font-style:italic;letter-spacing:-.01em;line-height:1.15}
+.header p{color:var(--blue-hi);margin-top:2px;font-weight:600}
+.tab-content{display:none}
+.tab-content.active{display:block}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:24px;margin-bottom:20px}
+.card h2{font-size:1.2rem;font-weight:700;margin-bottom:16px}
+.form-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:4px 18px}
+.form-group{margin-bottom:10px}
+#otroDesc,#otroDescPend{grid-column:1/-1}
+label{display:block;margin-bottom:5px;font-size:.88rem;font-weight:600;color:#C7D2EA}
+input,select,textarea{width:100%;padding:10px 12px;border:1px solid var(--field-line);border-radius:6px;background:var(--field);color:var(--text);font:inherit}
+input:focus,select:focus,textarea:focus{outline:2px solid var(--blue-hi);outline-offset:1px;border-color:var(--blue-hi)}
+input[readonly]{background:#0F1830}
+.form-hint{color:var(--muted);font-size:.85rem;margin-top:4px}
+
+button{font:inherit;font-weight:600;padding:10px 18px;background:var(--blue);color:#fff;border:1px solid var(--blue);border-radius:6px;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;gap:8px;transition:background .15s,border-color .15s,box-shadow .15s}
+button:hover{background:var(--blue-dark);border-color:var(--blue-dark);box-shadow:0 0 14px rgba(37,99,255,.45)}
+button:focus-visible,.tab:focus-visible{outline:2px solid var(--blue-hi);outline-offset:2px}
+.btn-secondary{background:transparent;color:var(--text);border-color:var(--field-line)}
+.btn-secondary:hover{background:var(--panel-2);border-color:var(--blue-hi);box-shadow:none}
+.btn-danger{background:transparent;color:var(--danger);border-color:#7A3A46}
+.btn-danger:hover{background:rgba(255,122,122,.12);border-color:var(--danger);box-shadow:none}
+.btn-success{background:var(--green);border-color:var(--green)}
+.btn-success:hover{background:#17703D;border-color:#17703D;box-shadow:none}
+.quick-actions{margin-bottom:18px}
+.quick-action{width:100%;max-width:420px;flex-direction:column;align-items:flex-start;text-align:left;background:var(--panel-2);border-color:var(--blue);padding:14px 18px}
+.quick-action:hover{background:#1A2748;border-color:var(--blue-hi)}
+.quick-action small{font-weight:400;color:#A9B6D0;margin-top:2px}
+.editing-banner{display:none;margin-bottom:16px;padding:12px 14px;border:1px solid #8A6D12;background:#2A2209;border-radius:6px;color:#FFE9A8}
+.editing-banner.show{display:flex;align-items:center;justify-content:space-between;gap:10px}
+.extra-buttons{display:flex;gap:12px;margin-top:20px;flex-wrap:wrap}
+.hidden{display:none}
+#buscarProd{max-width:360px;margin-bottom:8px}
+.aviso{display:inline-block;margin-left:6px;padding:1px 9px;border-radius:999px;font-size:.78rem;font-weight:700}
+.aviso.pocas{background:#2A2209;color:#FFD66B;border:1px solid #8A6D12}
+.aviso.agotado{background:rgba(255,122,122,.12);color:var(--danger);border:1px solid #7A3A46}
+
+table{width:100%;border-collapse:collapse;margin-top:6px}
+th,td{padding:12px 10px;text-align:left;border-bottom:1px solid var(--line);vertical-align:middle}
+th{font-size:.82rem;font-weight:700;color:var(--muted);border-bottom:2px solid var(--blue)}
+td{font-variant-numeric:tabular-nums}
+tr:hover td{background:var(--panel-2)}
+td.actions{white-space:nowrap}
+td.actions button{padding:6px 10px;font-size:.85rem;margin-right:6px}
+.total-ventas{text-align:right;margin-top:16px;font-size:1.25rem;font-weight:800;color:var(--blue-hi)}
+
+@media (max-width:860px){
+  .app{display:block}
+  .sidebar{position:static;height:auto;padding:16px 16px 14px;gap:12px;overflow:visible;border-right:0;border-bottom:1px solid var(--line)}
+  .logo img{max-width:100px}
+  .dashboard{margin-top:0;grid-template-columns:1fr 1fr;gap:12px}
+  .stat-card .stat-value{font-size:1.35rem}
+  .dash-head{grid-column:1/-1}
+  .dashboard.ocultos .stat-card .stat-value::after{font-size:1.35rem}
+  .tabs{position:fixed;left:0;right:0;bottom:0;z-index:20;flex-direction:row;gap:0;background:#03060C;border-top:1px solid var(--line);padding-bottom:env(safe-area-inset-bottom,0)}
+  .tab{text-align:center;padding:12px 4px;font-size:.78rem;border-radius:0}
+  .tab.active::before{left:20%;right:20%;top:0;bottom:auto;width:auto;height:3px}
+  .main{padding:20px 16px 96px}
+  .header h1{font-size:1.5rem}
+  .card{padding:16px}
+  .form-grid{grid-template-columns:1fr}
+  .quick-action{max-width:none}
+  .extra-buttons{flex-direction:column}
+  thead{display:none}
+  table,tbody,tr,td{display:block;width:100%}
+  tr{border:1px solid var(--line);border-radius:8px;padding:6px 12px;margin-bottom:10px;background:var(--panel)}
+  td{display:flex;justify-content:space-between;gap:12px;border-bottom:1px solid var(--line);padding:8px 0;text-align:right}
+  td::before{content:attr(data-label);color:var(--muted);font-weight:600;text-align:left}
+  td.actions{display:flex;flex-wrap:wrap;justify-content:flex-start;border-bottom:0;padding-top:10px}
+  td.actions::before{content:none}
+  tr:hover td{background:transparent}
+}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+  <div class="app">
+  <aside class="sidebar">
+    <div class="logo">
+      <img src="logo.png" alt="Logo SERVITEC">
+    </div>
+    <div class="tabs">
+      <button class="tab active" data-tab="ventas">📊 Ventas</button>
+      <button class="tab" data-tab="pendientes">📦 Pendientes</button>
+      <button class="tab" data-tab="productos">🏷️ Precio de productos</button>
+      <button class="tab" data-tab="historial">📜 Historial</button>
+      <button class="tab" data-tab="ticket">🎫 Ticket Manual</button>
+    </div>
+      <div class="dashboard">
+        <div class="dash-head">
+          <span>Caja del día</span>
+          <button type="button" id="toggleTotales" class="btn-secondary btn-ojo" aria-pressed="false" aria-label="Ocultar totales" title="Ocultar totales">
+            <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M1 12s4-7 11-7 11 7 11 7-4 7-11 7S1 12 1 12z"/><circle cx="12" cy="12" r="3"/><line class="ojo-tachado" x1="3" y1="21" x2="21" y2="3"/></svg>
+          </button>
+        </div>
+        <div class="stat-card primary-stat">
+          <div class="stat-label">Total vendido</div>
+          <div class="stat-value" id="totalVendidoTop">$0.00</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-label">Sin transferencias</div>
+          <div class="stat-value" id="totalSinTransferenciasTop">$0.00</div>
+        </div>
+      </div>
+  </aside>
+  <main class="main">
+    <div class="header">
+      <h1>Registro de ventas</h1>
+      <p>Servitec Madero, servicio técnico</p>
+    </div>
+
+    
+    
+    
+    <!-- Pestaña de Ventas -->
+    <div id="ventas" class="tab-content active">
+      <div class="card">
+        <h2>Registrar Nueva Venta</h2>
+        <div class="editing-banner" id="editingBanner">
+          <span>✏️ <strong>Editando venta guardada</strong></span>
+          <button type="button" class="btn-secondary" onclick="cancelarEdicion()">Cancelar</button>
+        </div>
+        <form id="ventaForm">
+          <input type="hidden" id="editIndex" value="">
+          
+          <div class="form-grid">
+            <div class="form-group" style="grid-column:1/-1">
+              <label for="categoriaVenta">Producto del catálogo (opcional), elige la marca o tipo:</label>
+              <select id="categoriaVenta"><option value="">Sin producto</option></select>
+            </div>
+            <div class="form-group" style="grid-column:1/-1">
+              <label for="productoVenta">Producto:</label>
+              <select id="productoVenta" disabled><option value="">Primero elige la marca</option></select>
+              <div class="form-hint" id="stockHint"></div>
+            </div>
+            <div class="form-group">
+              <label for="nombreCliente">Nombre del Cliente:</label>
+              <input type="text" id="nombreCliente" required>
+            </div>
+            
+            <div class="form-group">
+              <label for="telefonoCliente">Teléfono del Cliente:</label>
+              <input type="tel" id="telefonoCliente" required>
+            </div>
+            
+            <div class="form-group">
+              <label for="tipoTelefono">Tipo de Teléfono:</label>
+              <input type="text" id="tipoTelefono" required>
+            </div>
+            
+            <div class="form-group">
+              <label for="usuario">Usuario (Empleado):</label>
+              <input type="text" id="usuario" required>
+            </div>
+            
+            <div class="form-group">
+              <label for="servicio">Servicio:</label>
+              <select id="servicio" required>
+                <option value="Cambio de pantalla">Cambio de pantalla</option>
+                <option value="Cambio de batería">Cambio de batería</option>
+                <option value="Desbloqueo">Desbloqueo</option>
+                <option value="Mantenimiento general">Mantenimiento general</option>
+                <option value="Reparación de puerto de carga">Reparación de puerto de carga</option>
+                <option value="Otro">Otro</option>
+              </select>
+            </div>
+            
+            <div class="form-group" id="otroDesc">
+              <label for="descripcion">Descripción:</label>
+              <textarea id="descripcion" rows="3"></textarea>
+              <div class="form-hint" id="descripcionHint"></div>
+            </div>
+            
+            <div class="form-group">
+              <label for="precio">Precio (MXN):</label>
+              <input type="number" id="precio" required>
+            </div>
+            
+            <div class="form-group">
+              <label for="fecha">Fecha:</label>
+              <input type="date" id="fecha" required>
+            </div>
+            
+            <div class="form-group">
+              <label for="formaPago">Forma de Pago:</label>
+              <select id="formaPago" required>
+                <option value="Efectivo">Efectivo</option>
+                <option value="Tarjeta">Tarjeta</option>
+                <option value="Transferencia">Transferencia</option>
+                <option value="NO PAGADO">NO PAGADO</option>
+              </select>
+            </div>
+          </div>
+          
+          <button type="submit" id="guardarVentaBtn">💾 Guardar Venta</button>
+        </form>
+      </div>
+      
+      <div class="card">
+        <h2>Ventas Registradas <span class="contador" id="contadorVentas">0 ventas</span></h2>
+        <table id="tablaVentas">
+          <thead>
+            <tr>
+              <th>Nombre Cliente</th>
+              <th>Teléfono</th>
+              <th>Equipo</th>
+              <th>Usuario</th>
+              <th>Servicio</th>
+              <th>Precio</th>
+              <th>Fecha</th>
+              <th>Forma Pago</th>
+              <th>Acciones</th>
+            </tr>
+          </thead>
+          <tbody></tbody>
+        </table>
+      </div>
+    </div>
+    
+    <!-- Pestaña de Pendientes -->
+    <div id="pendientes" class="tab-content">
+      <div class="card">
+        <h2>Agregar Pendiente</h2>
+        <form id="pendienteForm">
+          <div class="form-grid">
+            <div class="form-group">
+              <label for="nombreClientePend">Nombre del Cliente:</label>
+              <input type="text" id="nombreClientePend" required>
+            </div>
+            
+            <div class="form-group">
+              <label for="telefonoClientePend">Teléfono del Cliente:</label>
+              <input type="tel" id="telefonoClientePend" required>
+            </div>
+            
+            <div class="form-group">
+              <label for="tipoTelefonoPend">Tipo de Teléfono:</label>
+              <input type="text" id="tipoTelefonoPend" required>
+            </div>
+            
+            <div class="form-group">
+              <label for="usuarioPend">Usuario (Empleado):</label>
+              <input type="text" id="usuarioPend" required>
+            </div>
+            
+            <div class="form-group">
+              <label for="servicioPend">Servicio:</label>
+              <select id="servicioPend" required>
+                <option value="Cambio de pantalla">Cambio de pantalla</option>
+                <option value="Cambio de batería">Cambio de batería</option>
+                <option value="Mantenimiento general">Mantenimiento general</option>
+                <option value="Reparación de puerto de carga">Reparación de puerto de carga</option>
+                <option value="Otro">Otro</option>
+              </select>
+            </div>
+            
+            <div class="form-group" id="otroDescPend">
+              <label for="descripcionPend">Descripción:</label>
+              <textarea id="descripcionPend" rows="3"></textarea>
+            </div>
+            
+            <div class="form-group">
+              <label for="precioPend">Precio (MXN):</label>
+              <input type="number" id="precioPend" required>
+            </div>
+            
+            <div class="form-group">
+              <label for="fechaPend">Fecha:</label>
+              <input type="date" id="fechaPend" required>
+            </div>
+            
+            <div class="form-group">
+              <label for="formaPagoPend">Forma de Pago:</label>
+              <select id="formaPagoPend" required>
+                <option value="Efectivo">Efectivo</option>
+                <option value="Tarjeta">Tarjeta</option>
+                <option value="Transferencia">Transferencia</option>
+                <option value="NO PAGADO">NO PAGADO</option>
+              </select>
+            </div>
+          </div>
+          
+          <button type="submit">➕ Agregar Pendiente</button>
+          <button type="button" id="cancelarEdicionPend" class="btn-secondary hidden" onclick="cancelarEdicionPendiente()">Cancelar edición</button>
+        </form>
+      </div>
+      
+      <div class="card">
+        <h2>Pendientes por Entregar</h2>
+        <table id="tablaPendientes">
+          <thead>
+            <tr>
+              <th>Nombre Cliente</th>
+              <th>Teléfono</th>
+              <th>Equipo</th>
+              <th>Usuario</th>
+              <th>Servicio</th>
+              <th>Precio</th>
+              <th>Fecha</th>
+              <th>Forma Pago</th>
+              <th>Acciones</th>
+            </tr>
+          </thead>
+          <tbody></tbody>
+        </table>
+      </div>
+    </div>
+    
+    <!-- Pestaña de Precio de productos -->
+    <div id="productos" class="tab-content">
+      <div class="card">
+        <h2 id="tituloProd">Agregar producto</h2>
+        <form id="productoForm">
+          <input type="hidden" id="prodEditId" value="">
+          <div class="form-grid">
+            <div class="form-group"><label for="nombreProd">Producto:</label><input type="text" id="nombreProd" placeholder="Ej. Mica de vidrio iPhone 11" required></div>
+            <div class="form-group"><label for="categoriaProd">Marca o tipo:</label><input type="text" id="categoriaProd" list="listaCategorias" placeholder="Ej. Samsung, Herramientas" autocomplete="off"><datalist id="listaCategorias"></datalist><div class="form-hint">Si lo dejas vacío se guarda en "Otros".</div></div>
+            <div class="form-group"><label for="precioProd">Precio (MXN):</label><input type="number" id="precioProd" min="0" step="any" required></div>
+            <div class="form-group"><label for="existenciaProd">Existencia (piezas):</label><input type="number" id="existenciaProd" min="0" step="1" value="0" required></div>
+            <div class="form-group"><label for="minimoProd">Avisar cuando queden:</label><input type="number" id="minimoProd" min="0" step="1" value="2" required></div>
+          </div>
+          <button type="submit" id="guardarProdBtn">➕ Agregar producto</button>
+          <button type="button" id="cancelarProd" class="btn-secondary hidden" onclick="cancelarEdicionProducto()">Cancelar edición</button>
+        </form>
+      </div>
+      <div class="card">
+        <h2>Lista de productos <span class="contador" id="contadorProd">0 productos</span></h2>
+        <input type="search" id="buscarProd" placeholder="Buscar producto..." aria-label="Buscar producto">
+        <table id="tablaProductos">
+          <thead><tr><th>Producto</th><th>Marca o tipo</th><th>Precio</th><th>Existencia</th><th>Acciones</th></tr></thead>
+          <tbody></tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- Pestaña de Historial -->
+    <div id="historial" class="tab-content">
+      <div class="card">
+        <h2>Historial Completo</h2>
+        <table id="tablaHistorial">
+          <thead>
+            <tr>
+              <th>Nombre Cliente</th>
+              <th>Teléfono</th>
+              <th>Equipo</th>
+              <th>Usuario</th>
+              <th>Servicio</th>
+              <th>Precio</th>
+              <th>Fecha</th>
+              <th>Forma Pago</th>
+            </tr>
+          </thead>
+          <tbody></tbody>
+        </table>
+        
+        <div class="extra-buttons">
+          <button onclick="finalizarDia()" class="btn-success">📤 Finalizar Día</button>
+          <button onclick="limpiarHistorial()" class="btn-danger">🗑️ Limpiar Historial</button>
+          <button onclick="borrarVentas()" class="btn-danger">❌ Borrar Ventas</button>
+          <button onclick="imprimirResumen()" class="btn-secondary">🖨️ Ticket Resumen del Día</button>
+        </div>
+      </div>
+    </div>
+    
+    <!-- Pestaña de Ticket Manual (MODIFICADA con políticas cortas y teléfono) -->
+    <div id="ticket" class="tab-content">
+      <div class="card">
+        <h2>Generar Ticket Manual</h2>
+        <form id="ticketManualForm">
+          <div class="form-grid">
+            <div class="form-group">
+              <label for="nombreManual">Nombre del Cliente:</label>
+              <input type="text" id="nombreManual" required>
+            </div>
+            
+            <div class="form-group">
+              <label for="telefonoManual">Teléfono:</label>
+              <input type="tel" id="telefonoManual">
+            </div>
+            
+            <div class="form-group">
+              <label for="servicioManual">Servicio:</label>
+              <input type="text" id="servicioManual" required>
+            </div>
+            
+            <div class="form-group">
+              <label for="precioManual">Precio (MXN):</label>
+              <input type="number" id="precioManual" required>
+            </div>
+
+            <!-- NUEVOS CAMPOS: Anticipo y Restan -->
+            <div class="form-group">
+              <label for="anticipoManual">Anticipo (MXN):</label>
+              <input type="number" id="anticipoManual" value="0" min="0" required>
+            </div>
+            
+            <div class="form-group">
+              <label for="restanManual">Restan (MXN):</label>
+              <input type="number" id="restanManual" readonly style="background-color: #333; color: #4caf50; font-weight: bold;">
+            </div>
+            <!-- FIN NUEVOS CAMPOS -->
+            
+            <div class="form-group">
+              <label for="formaPagoManual">Forma de Pago:</label>
+              <select id="formaPagoManual" required>
+                <option value="Efectivo">Efectivo</option>
+                <option value="Tarjeta">Tarjeta</option>
+                <option value="Transferencia">Transferencia</option>
+                <option value="NO PAGADO">NO PAGADO</option>
+              </select>
+            </div>
+          </div>
+          
+          <button type="submit">🖨️ Generar Ticket</button>
+        </form>
+      </div>
+    </div>
+  </main>
+  </div>
+
+  <!-- Mantengo todo el JavaScript original sin cambios, solo se AÑADE la lógica para anticipo/restan y se modifica el ticket manual -->
+  <script>
+    // ===== SERVITEC MADERO - lógica mejorada =====
+    const usuarioInput = document.getElementById("usuario");
+    const fechaInput = document.getElementById("fecha");
+    const tablaBody = document.querySelector("#tablaVentas tbody");
+    const historialBody = document.querySelector("#tablaHistorial tbody");
+    const pendientesBody = document.querySelector("#tablaPendientes tbody");
+    const guardarVentaBtn = document.getElementById("guardarVentaBtn");
+    const pendienteForm = document.getElementById("pendienteForm");
+    const editingBanner = document.getElementById("editingBanner");
+    let editIndex = null;
+
+    // Fecha local (YYYY-MM-DD). toISOString() usa UTC y después de las 6 pm
+    // en Torreón devolvía el día siguiente.
+    function hoyLocal() {
+      const d = new Date();
+      const mm = String(d.getMonth() + 1).padStart(2, "0");
+      const dd = String(d.getDate()).padStart(2, "0");
+      return d.getFullYear() + "-" + mm + "-" + dd;
+    }
+
+
+    // Etiquetas de columna para la vista en tarjetas (celular)
+    function etiquetarTablas() {
+      document.querySelectorAll("table").forEach(t => {
+        const h = [...t.querySelectorAll("thead th")].map(x => x.textContent);
+        t.querySelectorAll("tbody tr").forEach(tr => tr.querySelectorAll("td").forEach((td, i) => {
+          if (!td.classList.contains("actions")) td.dataset.label = h[i] || "";
+        }));
+      });
+    }
+    [tablaBody, historialBody, pendientesBody, document.querySelector("#tablaProductos tbody")].forEach(b => new MutationObserver(etiquetarTablas).observe(b, {childList:true}));
+
+    // Ojito: ocultar o mostrar los totales (se recuerda la elección)
+    const dashboardEl = document.querySelector(".dashboard");
+    const btnOjo = document.getElementById("toggleTotales");
+    function aplicarOcultarTotales(ocultar) {
+      dashboardEl.classList.toggle("ocultos", ocultar);
+      btnOjo.setAttribute("aria-pressed", String(ocultar));
+      btnOjo.setAttribute("aria-label", ocultar ? "Mostrar totales" : "Ocultar totales");
+      btnOjo.title = ocultar ? "Mostrar totales" : "Ocultar totales";
+    }
+    btnOjo.addEventListener("click", () => {
+      const ocultar = !dashboardEl.classList.contains("ocultos");
+      localStorage.setItem("ocultarTotales", ocultar ? "1" : "0");
+      aplicarOcultarTotales(ocultar);
+    });
+    aplicarOcultarTotales(localStorage.getItem("ocultarTotales") === "1");
+
+    // Pestañas
+    document.querySelectorAll(".tab").forEach(tab => {
+      tab.addEventListener("click", () => {
+        document.querySelectorAll(".tab").forEach(t => t.classList.remove("active"));
+        document.querySelectorAll(".tab-content").forEach(c => c.classList.remove("active"));
+        tab.classList.add("active");
+        document.getElementById(tab.dataset.tab).classList.add("active");
+      });
+    });
+
+    function getVentas() {
+      return JSON.parse(localStorage.getItem("ventas")) || [];
+    }
+    function getHistorial() {
+      return JSON.parse(localStorage.getItem("historial")) || [];
+    }
+    function getPendientes() {
+      return JSON.parse(localStorage.getItem("pendientes")) || [];
+    }
+    function money(n) {
+      return "$" + (parseFloat(n) || 0).toLocaleString("es-MX", {minimumFractionDigits:2, maximumFractionDigits:2});
+    }
+    function escapeHtml(value) {
+      return String(value ?? "").replace(/[&<>"']/g, c => ({
+        "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#039;"
+      }[c]));
+    }
+
+    // Resumen superior: total vendido y total excluyendo transferencias.
+    function actualizarResumen() {
+      const ventas = getVentas();
+      let total = 0, sinTransferencias = 0;
+      ventas.forEach(v => {
+        const p = parseFloat(v.precio) || 0;
+        total += p;
+        if ((v.formaPago || "").toLowerCase() !== "transferencia") sinTransferencias += p;
+      });
+      document.getElementById("contadorVentas").textContent = ventas.length + (ventas.length === 1 ? " venta" : " ventas");
+      document.getElementById("totalVendidoTop").textContent = money(total);
+      document.getElementById("totalSinTransferenciasTop").textContent = money(sinTransferencias);
+    }
+
+    function cargarVentas() {
+      const ventas = getVentas();
+      tablaBody.innerHTML = "";
+      ventas.forEach((venta, index) => {
+        const fila = `<tr>
+          <td>${escapeHtml(venta.nombreCliente)}</td>
+          <td>${escapeHtml(venta.telefonoCliente)}</td>
+          <td>${escapeHtml(venta.tipoTelefono)}</td>
+          <td>${escapeHtml(venta.usuario)}</td>
+          <td>${escapeHtml(venta.servicio)}${venta.descripcion ? " - " + escapeHtml(venta.descripcion) : ""}</td>
+          <td>${money(venta.precio)}</td>
+          <td>${escapeHtml(venta.fecha)}</td>
+          <td>${escapeHtml(venta.formaPago)}</td>
+          <td class="actions">
+            <button onclick="editarVenta(${index})" class="btn-secondary">✏️ Editar</button>
+            <button onclick="imprimirTicket(${index})" class="btn-secondary">🖨️ Ticket</button>
+            <button onclick="eliminarVenta(${index})" class="btn-danger">Eliminar</button>
+          </td>
+        </tr>`;
+        tablaBody.insertAdjacentHTML("beforeend", fila);
+      });
+      cargarHistorial();
+      actualizarResumen();
+    }
+
+    function cargarHistorial() {
+      const historial = getHistorial();
+      historialBody.innerHTML = "";
+      historial.forEach((venta) => {
+        const fila = `<tr>
+          <td>${escapeHtml(venta.nombreCliente)}</td>
+          <td>${escapeHtml(venta.telefonoCliente)}</td>
+          <td>${escapeHtml(venta.tipoTelefono)}</td>
+          <td>${escapeHtml(venta.usuario)}</td>
+          <td>${escapeHtml(venta.servicio)}${venta.descripcion ? " - " + escapeHtml(venta.descripcion) : ""}</td>
+          <td>${money(venta.precio)}</td>
+          <td>${escapeHtml(venta.fecha)}</td>
+          <td>${escapeHtml(venta.formaPago)}</td>
+        </tr>`;
+        historialBody.insertAdjacentHTML("beforeend", fila);
+      });
+    }
+
+    function cargarPendientes() {
+      const pendientes = getPendientes();
+      pendientesBody.innerHTML = "";
+      pendientes.forEach((p, i) => {
+        const fila = `<tr>
+          <td>${escapeHtml(p.nombreCliente)}</td>
+          <td>${escapeHtml(p.telefonoCliente)}</td>
+          <td>${escapeHtml(p.tipoTelefono)}</td>
+          <td>${escapeHtml(p.usuario)}</td>
+          <td>${escapeHtml(p.servicio)}${p.descripcion ? " - " + escapeHtml(p.descripcion) : ""}</td>
+          <td>${money(p.precio)}</td>
+          <td>${escapeHtml(p.fecha)}</td>
+          <td>${escapeHtml(p.formaPago)}</td>
+          <td class="actions">
+            <button onclick="editarPendiente(${i})" class="btn-secondary">✏️ Editar</button>
+            <button onclick="marcarEntregado(${i})" class="btn-success">✅ Entregado</button>
+            <button onclick="imprimirTicketPendiente(${i})" class="btn-secondary">🖨️ Ticket</button>
+            <button onclick="eliminarPendiente(${i})" class="btn-danger">Eliminar</button>
+          </td>
+        </tr>`;
+        pendientesBody.insertAdjacentHTML("beforeend", fila);
+      });
+    }
+
+    function resetVentaForm() {
+      document.getElementById("ventaForm").reset();
+      document.getElementById("editIndex").value = "";
+      editIndex = null;
+      editingBanner.classList.remove("show");
+      guardarVentaBtn.textContent = "💾 Guardar Venta";
+      document.getElementById("descripcionHint").textContent = "";
+      document.getElementById("stockHint").textContent = "";
+      document.getElementById("otroDesc").style.display = "block";
+      const hoy = hoyLocal();
+      usuarioInput.value = localStorage.getItem("ultimoUsuario") || "";
+      fechaInput.value = hoy;
+      cargarProductos();
+    }
+
+    function cancelarEdicion() {
+      resetVentaForm();
+    }
+
+    function cargarVentaEnFormulario(v) {
+      document.getElementById("nombreCliente").value = v.nombreCliente || "";
+      document.getElementById("telefonoCliente").value = v.telefonoCliente || "";
+      document.getElementById("tipoTelefono").value = v.tipoTelefono || "";
+      document.getElementById("usuario").value = v.usuario || "";
+      document.getElementById("servicio").value = v.servicio || "Otro";
+      document.getElementById("descripcion").value = v.descripcion || "";
+      document.getElementById("precio").value = v.precio || "";
+      document.getElementById("fecha").value = v.fecha || "";
+      document.getElementById("formaPago").value = v.formaPago || "Efectivo";
+      document.getElementById("otroDesc").style.display = v.servicio === "Otro" ? "block" : "none";
+    }
+
+    function editarVenta(index) {
+      const ventas = getVentas();
+      if (!ventas[index]) return;
+      editIndex = index;
+      document.getElementById("editIndex").value = index;
+      cargarVentaEnFormulario(ventas[index]);
+      editingBanner.classList.add("show");
+      guardarVentaBtn.textContent = "💾 Guardar Cambios";
+      document.querySelector('.tab[data-tab="ventas"]').click();
+      window.scrollTo({top:0, behavior:"smooth"});
+    }
+
+    // Servicio "Otro"
+    document.getElementById("servicio").addEventListener("change", () => {
+      const isOther = document.getElementById("servicio").value === "Otro";
+      document.getElementById("otroDesc").style.display = isOther ? "block" : "none";
+      if (!isOther) {
+        document.getElementById("descripcion").value = "";
+        document.getElementById("descripcionHint").textContent = "";
+      }
+    });
+
+    // Guardar / editar venta y sincronizar historial
+    document.getElementById("ventaForm").addEventListener("submit", (e) => {
+      e.preventDefault();
+
+      const nuevaVenta = {
+        nombreCliente: document.getElementById("nombreCliente").value.trim(),
+        telefonoCliente: document.getElementById("telefonoCliente").value.trim(),
+        tipoTelefono: document.getElementById("tipoTelefono").value.trim(),
+        usuario: usuarioInput.value.trim(),
+        servicio: document.getElementById("servicio").value,
+        descripcion: document.getElementById("descripcion").value.trim(),
+        precio: document.getElementById("precio").value,
+        fecha: fechaInput.value,
+        formaPago: document.getElementById("formaPago").value
+      };
+
+      // Si se eligió un producto del catálogo, se descuenta 1 de la existencia.
+      const prodElegido = document.getElementById("productoVenta").value;
+      if (prodElegido && editIndex === null) {
+        const lista = getProductos();
+        const p = lista.find(x => x.id === prodElegido);
+        if (p) {
+          if ((Number(p.existencia) || 0) <= 0 && !confirm("Este producto aparece agotado. ¿Registrar la venta de todas formas?")) return;
+          p.existencia = Math.max(0, (Number(p.existencia) || 0) - 1);
+          nuevaVenta.productoId = p.id;
+          setProductos(lista);
+        }
+      }
+
+      let ventas = getVentas();
+      let historial = getHistorial();
+
+      if (editIndex !== null && ventas[editIndex]) {
+        const anterior = ventas[editIndex];
+        if (anterior.productoId) nuevaVenta.productoId = anterior.productoId;
+        ventas[editIndex] = nuevaVenta;
+
+        // Mantener historial sincronizado por posición/venta existente.
+        const idxHist = historial.findIndex(h =>
+          h === anterior ||
+          (h.nombreCliente === anterior.nombreCliente &&
+           h.telefonoCliente === anterior.telefonoCliente &&
+           h.tipoTelefono === anterior.tipoTelefono &&
+           h.usuario === anterior.usuario &&
+           h.servicio === anterior.servicio &&
+           h.descripcion === anterior.descripcion &&
+           String(h.precio) === String(anterior.precio) &&
+           h.fecha === anterior.fecha &&
+           h.formaPago === anterior.formaPago)
+        );
+        if (idxHist !== -1) historial[idxHist] = nuevaVenta;
+        else if (historial[editIndex]) historial[editIndex] = nuevaVenta;
+
+        alert("✅ Venta actualizada y sincronizada con el historial.");
+      } else {
+        ventas.push(nuevaVenta);
+        historial.push(nuevaVenta);
+      }
+
+      localStorage.setItem("ultimoUsuario", nuevaVenta.usuario);
+      localStorage.setItem("ventas", JSON.stringify(ventas));
+      localStorage.setItem("historial", JSON.stringify(historial));
+
+      resetVentaForm();
+      cargarVentas();
+      cargarProductos();
+    });
+
+    function eliminarVenta(index) {
+      let ventas = getVentas();
+      let historial = getHistorial();
+      if (!ventas[index]) return;
+      if (!confirm("¿Seguro que deseas eliminar esta venta?")) return;
+
+      const eliminada = ventas[index];
+      ventas.splice(index, 1);
+
+      // Si la venta traía un producto del catálogo, se regresa 1 pieza a la existencia.
+      if (eliminada.productoId) {
+        const lista = getProductos();
+        const p = lista.find(x => x.id === eliminada.productoId);
+        if (p) { p.existencia = (Number(p.existencia) || 0) + 1; setProductos(lista); }
+      }
+
+      // Eliminar del historial la misma operación, sin borrar otras similares.
+      const idxHist = historial.findIndex(h =>
+        h.nombreCliente === eliminada.nombreCliente &&
+        h.telefonoCliente === eliminada.telefonoCliente &&
+        h.tipoTelefono === eliminada.tipoTelefono &&
+        h.usuario === eliminada.usuario &&
+        h.servicio === eliminada.servicio &&
+        h.descripcion === eliminada.descripcion &&
+        String(h.precio) === String(eliminada.precio) &&
+        h.fecha === eliminada.fecha &&
+        h.formaPago === eliminada.formaPago
+      );
+      if (idxHist !== -1) historial.splice(idxHist, 1);
+
+      localStorage.setItem("ventas", JSON.stringify(ventas));
+      localStorage.setItem("historial", JSON.stringify(historial));
+      cargarVentas();
+      cargarProductos();
+    }
+
+    // ===== PENDIENTES =====
+    // Guardar nuevo pendiente
+    pendienteForm.addEventListener("submit", (e) => {
+      if (pendienteForm.dataset.editIndex !== undefined) return;
+      e.preventDefault();
+      const pendiente = {
+        nombreCliente: document.getElementById("nombreClientePend").value,
+        telefonoCliente: document.getElementById("telefonoClientePend").value,
+        tipoTelefono: document.getElementById("tipoTelefonoPend").value,
+        usuario: document.getElementById("usuarioPend").value,
+        servicio: document.getElementById("servicioPend").value,
+        descripcion: document.getElementById("descripcionPend").value,
+        precio: document.getElementById("precioPend").value,
+        fecha: document.getElementById("fechaPend").value,
+        formaPago: document.getElementById("formaPagoPend").value
+      };
+      let pendientes = getPendientes();
+      pendientes.push(pendiente);
+      localStorage.setItem("pendientes", JSON.stringify(pendientes));
+      e.target.reset();
+      document.getElementById("fechaPend").value = fechaInput.value || hoyLocal();
+      document.getElementById("usuarioPend").value = usuarioInput.value || "";
+      cargarPendientes();
+    });
+
+    // Reemplazar submit de pendientes para soportar edición.
+    pendienteForm.addEventListener("submit", (e) => {
+      // El primer listener ya guardaría un duplicado; este listener solo corrige si hay edición.
+      if (pendienteForm.dataset.editIndex === undefined) return;
+      e.preventDefault();
+      const index = parseInt(pendienteForm.dataset.editIndex, 10);
+      let pendientes = getPendientes();
+      if (!pendientes[index]) return;
+
+      pendientes[index] = {
+        nombreCliente: document.getElementById("nombreClientePend").value,
+        telefonoCliente: document.getElementById("telefonoClientePend").value,
+        tipoTelefono: document.getElementById("tipoTelefonoPend").value,
+        usuario: document.getElementById("usuarioPend").value,
+        servicio: document.getElementById("servicioPend").value,
+        descripcion: document.getElementById("descripcionPend").value,
+        precio: document.getElementById("precioPend").value,
+        fecha: document.getElementById("fechaPend").value,
+        formaPago: document.getElementById("formaPagoPend").value
+      };
+      localStorage.setItem("pendientes", JSON.stringify(pendientes));
+      cancelarEdicionPendiente();
+      cargarPendientes();
+      alert("✅ Pendiente actualizado.");
+    });
+
+    function editarPendiente(i) {
+      const p = getPendientes()[i];
+      if (!p) return;
+      pendienteForm.dataset.editIndex = i;
+      document.getElementById("nombreClientePend").value = p.nombreCliente || "";
+      document.getElementById("telefonoClientePend").value = p.telefonoCliente || "";
+      document.getElementById("tipoTelefonoPend").value = p.tipoTelefono || "";
+      document.getElementById("usuarioPend").value = p.usuario || "";
+      const selServ = document.getElementById("servicioPend");
+      selServ.value = p.servicio || "Otro";
+      if (selServ.value !== (p.servicio || "Otro")) selServ.value = "Otro";
+      document.getElementById("descripcionPend").value = p.descripcion || "";
+      document.getElementById("otroDescPend").style.display = selServ.value === "Otro" ? "block" : "none";
+      document.getElementById("precioPend").value = p.precio || "";
+      document.getElementById("fechaPend").value = p.fecha || hoyLocal();
+      document.getElementById("formaPagoPend").value = p.formaPago || "Efectivo";
+      pendienteForm.querySelector('button[type="submit"]').textContent = "💾 Guardar Cambios";
+      document.getElementById("cancelarEdicionPend").classList.remove("hidden");
+      document.querySelector('.tab[data-tab="pendientes"]').click();
+      window.scrollTo({top:0, behavior:"smooth"});
+    }
+
+    function cancelarEdicionPendiente() {
+      delete pendienteForm.dataset.editIndex;
+      pendienteForm.reset();
+      pendienteForm.querySelector('button[type="submit"]').textContent = "➕ Agregar Pendiente";
+      document.getElementById("cancelarEdicionPend").classList.add("hidden");
+      document.getElementById("otroDescPend").style.display = "block";
+      document.getElementById("fechaPend").value = fechaInput.value || hoyLocal();
+      document.getElementById("usuarioPend").value = usuarioInput.value || "";
+    }
+
+    function eliminarPendiente(i) {
+      let pendientes = getPendientes();
+      if (!confirm("¿Seguro que deseas eliminar este pendiente?")) return;
+      pendientes.splice(i, 1);
+      localStorage.setItem("pendientes", JSON.stringify(pendientes));
+      cargarPendientes();
+    }
+
+    function marcarEntregado(i) {
+      let pendientes = getPendientes();
+      const entregado = pendientes.splice(i, 1)[0];
+      if (!entregado) return;
+
+      localStorage.setItem("pendientes", JSON.stringify(pendientes));
+      let ventas = getVentas();
+      let historial = getHistorial();
+      const nuevaVenta = {
+        nombreCliente: entregado.nombreCliente || "Cliente",
+        telefonoCliente: entregado.telefonoCliente || "",
+        tipoTelefono: entregado.tipoTelefono || "",
+        usuario: entregado.usuario || (usuarioInput.value || "Empleado"),
+        servicio: entregado.servicio || "",
+        descripcion: entregado.descripcion || "",
+        precio: entregado.precio || 0,
+        fecha: entregado.fecha || hoyLocal(),
+        formaPago: entregado.formaPago || "Pendiente"
+      };
+      ventas.push(nuevaVenta);
+      historial.push(nuevaVenta);
+      localStorage.setItem("ventas", JSON.stringify(ventas));
+      localStorage.setItem("historial", JSON.stringify(historial));
+      cargarPendientes();
+      cargarVentas();
+    }
+
+    // Mostrar "Otro" para pendientes
+    document.getElementById("servicioPend").addEventListener("change", () => {
+      const isOther = document.getElementById("servicioPend").value === "Otro";
+      document.getElementById("otroDescPend").style.display = isOther ? "block" : "none";
+      if (!isOther) document.getElementById("descripcionPend").value = "";
+    });
+
+    // ===== TICKETS =====
+    function nuevoTicketNumero() {
+      const counter = parseInt(localStorage.getItem("ticketCounter")) || 1;
+      localStorage.setItem("ticketCounter", counter + 1);
+      return ("00000000" + counter).slice(-8);
+    }
+
+    function imprimirTicket(index) {
+      const ventas = getVentas();
+      const venta = ventas[index];
+      if (!venta) return alert("Venta no encontrada.");
+      abrirTicket(venta, "TICKET DE VENTA");
+    }
+
+    function imprimirTicketPendiente(index) {
+      const pendientes = getPendientes();
+      const p = pendientes[index];
+      if (!p) return alert("Pendiente no encontrado.");
+      abrirTicket(p, "TICKET DE PENDIENTE");
+    }
+
+    function abrirTicket(venta, titulo) {
+      const ticketNo = nuevoTicketNumero();
+      const ticket = window.open("", "Ticket", "width=300,height=700");
+      if (!ticket) return alert("El navegador bloqueó la ventana de impresión. Permite ventanas emergentes para este archivo.");
+      ticket.document.write(`
+        <html><head><title>${titulo}</title>
+        <style>
+          @page { size: 58mm auto; margin: 0; }
+          * { box-sizing: border-box; }
+          html, body { width: 48mm; max-width: 48mm; margin: 0; padding: 0; }
+          body { font-family: monospace, Arial, sans-serif; font-size: 10px; text-align: center; padding: 1.5mm 1.5mm 3mm; color: #000; overflow-wrap: anywhere; }
+          .linea { border-top: 1px solid #000; margin: 3px 0; width: 100%; }
+          .titulo { font-weight: bold; font-size: 11px; margin: 3px 0; }
+          .detalle { text-align: left; margin: 2px 0; font-size: 10px; width: 100%; }
+          .totales { text-align: right; font-weight: bold; margin-top: 2px; overflow-wrap: anywhere; }
+          .qr img { max-width: 42mm; height: auto; }
+          .politicas { font-size: 8px; text-align: left; margin-top: 5px; overflow-wrap: anywhere; }
+          p { margin: 2px 0; max-width: 100%; overflow-wrap: anywhere; }
+          img { max-width: 100%; height: auto; }
+        </style></head><body>
+        <div><img src="logo.png" alt="Logo" style="max-width:90px"></div>
+        <p><strong>SERVITEC MADERO</strong></p>
+        <p>Calle Emilio Carranza #28 Col. Fresno del Norte</p>
+        <p>Fco. I. Madero, Coah</p><p>Tel: 8718968112</p>
+        <div class="linea"></div><div class="titulo">${titulo}</div><div class="linea"></div>
+        <div class="detalle">
+          <p>Fecha: ${escapeHtml(venta.fecha)} &nbsp; Hora: ${new Date().toLocaleTimeString()}</p>
+          <p>Ticket No: ${ticketNo}</p><p>Cliente: ${escapeHtml(venta.nombreCliente)}</p>
+          <p>Teléfono: ${escapeHtml(venta.telefonoCliente)}</p><p>Equipo: ${escapeHtml(venta.tipoTelefono)}</p>
+          <p>Pago: ${escapeHtml(venta.formaPago)}</p>
+        </div>
+        <div class="linea"></div>
+        <div class="detalle"><p>Servicio:</p><p>- ${escapeHtml(venta.servicio)}${venta.descripcion ? " - " + escapeHtml(venta.descripcion) : ""} ${money(venta.precio)}</p></div>
+        <div class="linea"></div><p class="totales">TOTAL: ${money(venta.precio)}</p><div class="linea"></div>
+        <div class="qr"><img src="732a29dc-19b2-4b57-bddf-f96f73a1bb51.png" alt="QR"></div>
+        <p>¡Gracias por su compra!</p><div class="linea"></div>
+        <div class="politicas"><strong>POLÍTICAS DE GARANTÍA</strong><br>
+        El servicio técnico cuenta con 30 días de garantía en refacciones.<br>
+        1. Solo cubre el arreglo realizado.<br>2. Revisiones sin costo.<br>
+        3. No aplica en equipos mojados, golpeados o con sellos rotos.<br>
+        4. No aplica en software con virus o bloqueos.<br>5. El cliente debe revisar al recibirlo.<br>
+        6. No hay reclamos después de 24 hrs.<br>7. No responsables por teléfonos olvidados que superen 30 días.</div>
+        <script>window.addEventListener("load", function () { setTimeout(function () { window.print(); }, 300); });<\/script></body></html>`);
+      ticket.document.close();
+    }
+
+    // ===== HISTORIAL / FINALIZAR DÍA =====
+    function limpiarHistorial() {
+      if (confirm("¿Seguro que deseas borrar TODO el historial?")) {
+        localStorage.removeItem("historial");
+        cargarVentas();
+      }
+    }
+
+    function borrarVentas() {
+      if (confirm("¿Seguro que deseas borrar todas las ventas registradas? Esto también sincronizará el historial.")) {
+        localStorage.removeItem("ventas");
+        localStorage.removeItem("historial");
+        cargarVentas();
+      }
+    }
+
+    function finalizarDia() {
+      const historial = getHistorial();
+      if (!historial.length) return alert("No hay historial para exportar.");
+      let contenido = "📜 Historial de Ventas - " + new Date().toLocaleDateString() + "\n\n";
+      let total = 0;
+      historial.forEach((venta, i) => {
+        contenido += `${i+1}. Cliente: ${venta.nombreCliente}\n`;
+        contenido += `   Teléfono: ${venta.telefonoCliente}\n`;
+        contenido += `   Equipo: ${venta.tipoTelefono}\n`;
+        contenido += `   Usuario: ${venta.usuario}\n`;
+        contenido += `   Servicio: ${venta.servicio}${venta.descripcion ? " - " + venta.descripcion : ""}\n`;
+        contenido += `   Precio: $${venta.precio}\n`;
+        contenido += `   Forma de Pago: ${venta.formaPago}\n`;
+        contenido += `   Fecha: ${venta.fecha}\n\n`;
+        total += parseFloat(venta.precio) || 0;
+      });
+      contenido += "=========================================\n";
+      contenido += `💰 TOTAL DEL DÍA: $${total.toFixed(2)}\n`;
+      contenido += "=========================================\n";
+      const blob = new Blob([contenido], {type:"text/plain"});
+      const enlace = document.createElement("a");
+      enlace.href = URL.createObjectURL(blob);
+      enlace.download = "historial_" + hoyLocal() + ".txt";
+      enlace.click();
+      localStorage.removeItem("historial");
+      localStorage.removeItem("ventas");
+      cargarVentas();
+      alert("✅ Día finalizado: historial y ventas exportados y eliminados. Pendientes conservados.");
+    }
+
+    function imprimirResumen() {
+      const historial = getHistorial();
+      if (!historial.length) return alert("No hay ventas en el historial.");
+
+      let total = 0;
+      let sinTransferencias = 0;
+      let detalles = "";
+
+      historial.forEach((venta, i) => {
+        const precio = parseFloat(venta.precio) || 0;
+        total += precio;
+        if ((venta.formaPago || "").toLowerCase() !== "transferencia") sinTransferencias += precio;
+
+        // Cada dato va en su propia línea para evitar que la impresora térmica
+        // comprima o corte texto largo.
+        detalles += `
+          <div class="venta">
+            <div class="num">${i + 1}. ${escapeHtml(venta.nombreCliente)}</div>
+            <div>${escapeHtml(venta.servicio)}${venta.descripcion ? " - " + escapeHtml(venta.descripcion) : ""}</div>
+            <div class="fila"><span>Pago:</span><span>${escapeHtml(venta.formaPago || "")}</span></div>
+            <div class="fila"><span>Importe:</span><span>${money(precio)}</span></div>
+          </div>`;
+      });
+
+      const ticket = window.open("", "ResumenDia", "width=360,height=700");
+      if (!ticket) return alert("El navegador bloqueó la ventana de impresión.");
+
+      ticket.document.write(`
+        <!doctype html>
+        <html>
+        <head>
+          <meta charset="utf-8">
+          <title>Resumen del Día</title>
+          <style>
+            @page { size: 58mm auto; margin: 0; }
+            * { box-sizing: border-box; }
+            html, body {
+              width: 48mm;
+              max-width: 48mm;
+              margin: 0;
+              padding: 0;
+              background: #fff;
+              color: #000;
+            }
+            body {
+              font-family: Arial, Helvetica, sans-serif;
+              font-size: 9px;
+              line-height: 1.25;
+              padding: 1.5mm 1.5mm 3mm;
+              text-align: left;
+              overflow-wrap: anywhere;
+            }
+            .encabezado {
+              text-align: center;
+              margin-bottom: 5px;
+            }
+            .encabezado img {
+              display: block;
+              max-width: 24mm;
+              max-height: 16mm;
+              margin: 0 auto 2px;
+              object-fit: contain;
+            }
+            .titulo {
+              font-size: 14px;
+              font-weight: 800;
+              margin: 1px 0;
+            }
+            .subtitulo {
+              font-size: 11px;
+              font-weight: 700;
+              margin: 2px 0;
+            }
+            .linea {
+              border-top: 1px dashed #000;
+              margin: 5px 0;
+            }
+            .venta {
+              margin: 0 0 5px;
+              padding-bottom: 4px;
+              border-bottom: 1px dotted #777;
+              overflow-wrap: anywhere;
+            }
+            .venta:last-child {
+              border-bottom: 0;
+            }
+            .num {
+              font-weight: 700;
+              margin-bottom: 1px;
+            }
+            .fila {
+              display: flex;
+              justify-content: space-between;
+              align-items: flex-start;
+              gap: 3px;
+              width: 100%;
+              min-width: 0;
+            }
+            .fila span { min-width: 0; }
+            .fila span:first-child { flex: 1 1 auto; overflow-wrap: anywhere; }
+            .fila span:last-child {
+              flex: 0 1 auto;
+              text-align: right;
+              white-space: normal;
+              overflow-wrap: anywhere;
+            }
+            .totales {
+              font-weight: 800;
+              font-size: 10px;
+              line-height: 1.25;
+              margin-top: 3px;
+              width: 100%;
+              overflow-wrap: anywhere;
+            }
+            .totales .fila { display: block; margin: 3px 0; }
+            .totales .fila span { display: block; width: 100%; text-align: left; }
+            .totales .fila span:last-child { font-size: 12px; font-weight: 800; }
+            .pie {
+              text-align: center;
+              font-size: 9px;
+              margin-top: 6px;
+            }
+            @media print {
+              html, body { width: 48mm; max-width: 48mm; margin: 0; padding: 0; }
+            }
+          </style>
+        </head>
+        <body>
+          <div class="encabezado">
+            <img src="logo.png" alt="">
+            <div class="titulo">SERVITEC MADERO</div>
+            <div class="subtitulo">RESUMEN DEL DÍA</div>
+            <div>${new Date().toLocaleDateString("es-MX")} - ${new Date().toLocaleTimeString("es-MX")}</div>
+          </div>
+
+          <div class="linea"></div>
+          ${detalles}
+          <div class="linea"></div>
+
+          <div class="totales">
+            <div class="fila"><span>TOTAL VENDIDO:</span><span>${money(total)}</span></div>
+            <div class="fila"><span>SIN TRANSFERENCIAS:</span><span>${money(sinTransferencias)}</span></div>
+          </div>
+
+          <div class="linea"></div>
+          <div class="pie">SERVITEC MADERO<br>Gracias por su preferencia</div>
+
+          <script>
+            window.addEventListener("load", function () {
+              setTimeout(function () { window.print(); }, 250);
+            });
+          <\/script>
+        </body>
+        </html>`);
+      ticket.document.close();
+    }
+
+    // ===== TICKET MANUAL =====
+    function calcularRestan() {
+      const precio = parseFloat(document.getElementById("precioManual").value) || 0;
+      const anticipo = parseFloat(document.getElementById("anticipoManual").value) || 0;
+      document.getElementById("restanManual").value = Math.max(0, precio - anticipo).toFixed(2);
+    }
+    document.getElementById("precioManual").addEventListener("input", calcularRestan);
+    document.getElementById("anticipoManual").addEventListener("input", calcularRestan);
+
+    document.getElementById("ticketManualForm").addEventListener("submit", (e) => {
+      e.preventDefault();
+      const nombre = document.getElementById("nombreManual").value;
+      const telefono = document.getElementById("telefonoManual").value;
+      const servicio = document.getElementById("servicioManual").value;
+      const precio = document.getElementById("precioManual").value;
+      const anticipo = document.getElementById("anticipoManual").value;
+      const restan = document.getElementById("restanManual").value;
+      const formaPago = document.getElementById("formaPagoManual").value;
+      const fecha = hoyLocal();
+      const hora = new Date().toLocaleTimeString();
+
+      const ticket = window.open("", "TicketManual", "width=300,height=680");
+      if (!ticket) return alert("El navegador bloqueó la ventana de impresión.");
+      ticket.document.write(`
+        <html><head><title>Ticket Manual</title>
+        <style>
+          @page { size: 58mm auto; margin: 0; }
+          * { box-sizing: border-box; }
+          html, body { width: 48mm; max-width: 48mm; margin: 0; padding: 0; }
+          body { font-family: monospace, Arial, sans-serif; font-size: 10px; text-align: center; padding: 1.5mm 1.5mm 3mm; color: #000; overflow-wrap: anywhere; }
+          .linea { border-top: 1px dashed #000; margin: 4px 0; width: 100%; }
+          .pago-detalle { text-align: left; margin: 2px 0; width: 100%; }
+          .politicas { font-size: 8px; text-align: left; margin-top: 5px; overflow-wrap: anywhere; }
+          p, h3 { margin: 3px 0; max-width: 100%; overflow-wrap: anywhere; }
+          img { max-width: 100%; height: auto; }
+        </style></head><body>
+        <div><img src="logo.png" style="max-width:100px"></div>
+        <p><strong>SERVITEC MADERO</strong></p><p><b>Ticket Manual</b></p><div class="linea"></div>
+        <p>Fecha: ${fecha} - Hora: ${hora}</p><p>Cliente: ${escapeHtml(nombre)}</p><p>Teléfono: ${escapeHtml(telefono)}</p>
+        <p>Servicio: ${escapeHtml(servicio)}</p><p>Pago: ${escapeHtml(formaPago)}</p><div class="linea"></div>
+        <div class="pago-detalle"><p><strong>Total del servicio:</strong> ${money(precio)}</p>
+        <p><strong>Anticipo:</strong> ${money(anticipo)}</p><p><strong>Saldo restante:</strong> ${money(restan)}</p></div>
+        <div class="linea"></div><h3>TOTAL PAGADO: ${money((parseFloat(precio)||0)-(parseFloat(restan)||0))}</h3>
+        <div class="linea"></div><p>¡Gracias por su preferencia!</p><p><strong>Tel: 8718968112</strong></p><div class="linea"></div>
+        <div class="politicas"><strong>GARANTÍA (30 DÍAS EN REFACCIONES)</strong><br>
+        • Cubre solo el arreglo realizado.<br>• No aplica en equipos mojados, golpeados o con sellos rotos.<br>
+        • El cliente debe revisar el equipo al recibirlo.<br>• No hay reclamos después de 24 horas.<br>
+        • No responsables por equipos olvidados por más de 30 días.</div>
+        <script>window.addEventListener("load", function () { setTimeout(function () { window.print(); }, 300); });<\/script></body></html>`);
+      ticket.document.close();
+      e.target.reset();
+      document.getElementById("anticipoManual").value = 0;
+      calcularRestan();
+    });
+
+    // ===== PRECIO DE PRODUCTOS =====
+    const productosBody = document.querySelector("#tablaProductos tbody");
+    const productoForm = document.getElementById("productoForm");
+    const CATEGORIAS_SUGERIDAS = ["Samsung", "Motorola", "Realme", "Oppo", "Xiaomi", "Huawei", "ZTE", "iPhone", "Tablets", "Herramientas", "Accesorios", "Otros"];
+    function getProductos() { return JSON.parse(localStorage.getItem("productos")) || []; }
+    function setProductos(lista) { localStorage.setItem("productos", JSON.stringify(lista)); }
+    function nuevoIdProducto() { return Date.now().toString(36) + Math.random().toString(36).slice(2, 7); }
+
+    function cargarProductos() {
+      const todos = getProductos();
+      const q = (document.getElementById("buscarProd").value || "").trim().toLowerCase();
+      const cat = p => p.categoria || "Otros";
+      productosBody.innerHTML = "";
+      todos.filter(p => (p.nombre + " " + cat(p)).toLowerCase().includes(q))
+        .sort((a, b) => cat(a).localeCompare(cat(b), "es") || a.nombre.localeCompare(b.nombre, "es"))
+        .forEach(p => {
+        const n = Number(p.existencia) || 0, min = Number(p.minimo) || 0;
+        const aviso = n <= 0 ? '<span class="aviso agotado">Agotado</span>' : (n <= min ? '<span class="aviso pocas">Pocas piezas</span>' : "");
+        productosBody.insertAdjacentHTML("beforeend", `<tr>
+          <td>${escapeHtml(p.nombre)}</td>
+          <td>${escapeHtml(cat(p))}</td>
+          <td>${money(p.precio)}</td>
+          <td>${n}${aviso}</td>
+          <td class="actions">
+            <button onclick="ajustarStock('${p.id}', -1)" class="btn-secondary" aria-label="Quitar una pieza">−1</button>
+            <button onclick="ajustarStock('${p.id}', 1)" class="btn-secondary" aria-label="Agregar una pieza">+1</button>
+            <button onclick="editarProducto('${p.id}')" class="btn-secondary">✏️ Editar</button>
+            <button onclick="eliminarProducto('${p.id}')" class="btn-danger">Eliminar</button>
+          </td></tr>`);
+      });
+      document.getElementById("contadorProd").textContent = todos.length + (todos.length === 1 ? " producto" : " productos");
+
+      // Sugerencias de marca para el formulario de productos
+      const cats = [...new Set(todos.map(cat))].sort((a, b) => a.localeCompare(b, "es"));
+      const sugeridas = [...new Set([...CATEGORIAS_SUGERIDAS, ...cats])];
+      document.getElementById("listaCategorias").innerHTML = sugeridas.map(c => `<option value="${escapeHtml(c)}">`).join("");
+
+      // Selectores de la pestaña Ventas: primero marca, luego producto
+      const selC = document.getElementById("categoriaVenta");
+      const catActual = selC.value;
+      selC.innerHTML = '<option value="">Sin producto</option>' + cats.map(c => `<option value="${escapeHtml(c)}">${escapeHtml(c)}</option>`).join("");
+      selC.value = catActual;
+      const sel = document.getElementById("productoVenta");
+      const actual = sel.value;
+      if (selC.value) {
+        sel.innerHTML = '<option value="">Elige un producto</option>' + todos.filter(p => cat(p) === selC.value)
+          .sort((a, b) => a.nombre.localeCompare(b.nombre, "es"))
+          .map(p => `<option value="${p.id}">${escapeHtml(p.nombre)} - ${money(p.precio)} (quedan ${Number(p.existencia) || 0})</option>`).join("");
+        sel.disabled = false;
+        sel.value = actual;
+      } else {
+        sel.innerHTML = '<option value="">Primero elige la marca</option>';
+        sel.disabled = true;
+      }
+    }
+
+    document.getElementById("categoriaVenta").addEventListener("change", () => {
+      document.getElementById("productoVenta").value = "";
+      document.getElementById("stockHint").textContent = "";
+      cargarProductos();
+    });
+
+    document.getElementById("buscarProd").addEventListener("input", cargarProductos);
+
+    productoForm.addEventListener("submit", (e) => {
+      e.preventDefault();
+      let categoria = document.getElementById("categoriaProd").value.trim() || "Otros";
+      const conocidas = [...CATEGORIAS_SUGERIDAS, ...getProductos().map(p => p.categoria || "Otros")];
+      categoria = conocidas.find(c => c.toLowerCase() === categoria.toLowerCase()) || categoria;
+      const datos = {
+        categoria,
+        nombre: document.getElementById("nombreProd").value.trim(),
+        precio: parseFloat(document.getElementById("precioProd").value) || 0,
+        existencia: Math.max(0, parseInt(document.getElementById("existenciaProd").value, 10) || 0),
+        minimo: Math.max(0, parseInt(document.getElementById("minimoProd").value, 10) || 0)
+      };
+      const lista = getProductos();
+      const id = document.getElementById("prodEditId").value;
+      const i = id ? lista.findIndex(p => p.id === id) : -1;
+      if (i !== -1) lista[i] = { ...lista[i], ...datos };
+      else lista.push({ id: nuevoIdProducto(), ...datos });
+      setProductos(lista);
+      cancelarEdicionProducto();
+      cargarProductos();
+    });
+
+    function cancelarEdicionProducto() {
+      productoForm.reset();
+      document.getElementById("prodEditId").value = "";
+      document.getElementById("tituloProd").textContent = "Agregar producto";
+      document.getElementById("guardarProdBtn").textContent = "➕ Agregar producto";
+      document.getElementById("cancelarProd").classList.add("hidden");
+    }
+
+    function editarProducto(id) {
+      const p = getProductos().find(x => x.id === id);
+      if (!p) return;
+      document.getElementById("prodEditId").value = p.id;
+      document.getElementById("nombreProd").value = p.nombre;
+      document.getElementById("categoriaProd").value = p.categoria || "Otros";
+      document.getElementById("precioProd").value = p.precio;
+      document.getElementById("existenciaProd").value = p.existencia;
+      document.getElementById("minimoProd").value = p.minimo;
+      document.getElementById("tituloProd").textContent = "Editar producto";
+      document.getElementById("guardarProdBtn").textContent = "💾 Guardar cambios";
+      document.getElementById("cancelarProd").classList.remove("hidden");
+      window.scrollTo({top:0, behavior:"smooth"});
+    }
+
+    function ajustarStock(id, cambio) {
+      const lista = getProductos();
+      const p = lista.find(x => x.id === id);
+      if (!p) return;
+      p.existencia = Math.max(0, (Number(p.existencia) || 0) + cambio);
+      setProductos(lista);
+      cargarProductos();
+    }
+
+    function eliminarProducto(id) {
+      if (!confirm("¿Seguro que deseas eliminar este producto del catálogo?")) return;
+      setProductos(getProductos().filter(p => p.id !== id));
+      cargarProductos();
+    }
+
+    // Al elegir un producto en Ventas se llenan descripción y precio.
+    document.getElementById("productoVenta").addEventListener("change", () => {
+      const p = getProductos().find(x => x.id === document.getElementById("productoVenta").value);
+      const hint = document.getElementById("stockHint");
+      if (!p) { hint.textContent = ""; return; }
+      document.getElementById("servicio").value = "Otro";
+      document.getElementById("otroDesc").style.display = "block";
+      document.getElementById("descripcion").value = p.nombre;
+      document.getElementById("precio").value = p.precio;
+      const n = Number(p.existencia) || 0;
+      hint.textContent = n > 0 ? "Quedan " + n + ". Se descuenta 1 al guardar la venta." : "Este producto aparece agotado.";
+
+      // Pregunta si se llenan también los datos de una venta de pantalla.
+      if (editIndex === null && confirm("¿Quieres llenar automáticamente los datos de venta de pantalla?\n\nCliente: VENTA DE PANTALLA\nTeléfono: Null\nEquipo: PANTALLA\nForma de pago: Efectivo")) {
+        document.getElementById("nombreCliente").value = "VENTA DE PANTALLA";
+        document.getElementById("telefonoCliente").value = "Null";
+        document.getElementById("tipoTelefono").value = "PANTALLA";
+        document.getElementById("formaPago").value = "Efectivo";
+      }
+    });
+
+    // ===== INICIO =====
+    window.addEventListener("load", () => {
+      usuarioInput.value = localStorage.getItem("ultimoUsuario") || "";
+      fechaInput.value = hoyLocal();
+      document.getElementById("fechaPend").value = fechaInput.value;
+      document.getElementById("usuarioPend").value = usuarioInput.value;
+      document.getElementById("otroDesc").style.display = "block";
+      cargarPendientes();
+      cargarProductos();
+      cargarVentas();
+      calcularRestan();
+    });
+  </script>
+</body>
+</html>
